@@ -10,7 +10,9 @@
 
     <application
         android:allowBackup="false"
-        android:label="NopeUPI Forwarder">
+        android:icon="@mipmap/ic_launcher"
+        android:label="NopeUPI Forwarder"
+        android:roundIcon="@mipmap/ic_launcher_round">
 
         <activity
             android:name=".InstallerActivity"

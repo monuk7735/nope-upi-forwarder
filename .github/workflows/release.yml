@@ -32,7 +32,7 @@ jobs:
         run: mise run release
 
       - name: Zipalign APK
-        run: zipalign -f 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/NopeUPI-${{ github.event.release.tag_name }}-aligned.apk
+        run: zipalign -f 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/NopeUPI-Forwarder-${{ github.event.release.tag_name }}-aligned.apk
 
       - name: Sign APK with apksigner
         run: |
@@ -40,18 +40,18 @@ jobs:
             --ks-key-alias "${KEY_ALIAS}" \
             --ks-pass "pass:${STORE_PASS}" \
             --key-pass "pass:${KEY_PASS}" \
-            --out app/build/outputs/apk/release/NopeUPI-${{ github.event.release.tag_name }}.apk \
-            app/build/outputs/apk/release/NopeUPI-${{ github.event.release.tag_name }}-aligned.apk
+            --out app/build/outputs/apk/release/NopeUPI-Forwarder-${{ github.event.release.tag_name }}.apk \
+            app/build/outputs/apk/release/NopeUPI-Forwarder-${{ github.event.release.tag_name }}-aligned.apk
 
       - name: Verify signature
         run: |
-          VERIFY_OUT=$(apksigner verify --print-certs app/build/outputs/apk/release/NopeUPI-${{ github.event.release.tag_name }}.apk 2>&1)
+          VERIFY_OUT=$(apksigner verify --print-certs app/build/outputs/apk/release/NopeUPI-Forwarder-${{ github.event.release.tag_name }}.apk 2>&1)
           echo "$VERIFY_OUT" | grep -i "Signer" || echo "Signature verification failed!"
           echo "$VERIFY_OUT" | grep -i "DN:" || true
 
       - name: Upload APK to Release
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/release/NopeUPI-${{ github.event.release.tag_name }}.apk
+          files: app/build/outputs/apk/release/NopeUPI-Forwarder-${{ github.event.release.tag_name }}.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

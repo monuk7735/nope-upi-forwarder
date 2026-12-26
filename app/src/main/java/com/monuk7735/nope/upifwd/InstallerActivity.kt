@@ -15,7 +15,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -62,6 +64,7 @@ class InstallerActivity : Activity() {
     private lateinit var installedContainer: LinearLayout
 
     private var selectedPackage: String? = null
+    private var isProgrammaticEdit = false
     private val executor = Executors.newSingleThreadExecutor()
 
     private val installReceiver = object : BroadcastReceiver() {
@@ -234,6 +237,18 @@ class InstallerActivity : Activity() {
             setHintTextColor(COLOR_TEXT_MUTED)
             background = roundedDrawable(COLOR_INPUT_BG, COLOR_BORDER, 12, 1)
             setPadding(dp(14), dp(12), dp(14), dp(12))
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                override fun afterTextChanged(s: Editable?) {
+                    if (isProgrammaticEdit) return
+                    val current = s?.toString()?.trim()
+                    if (selectedPackage != null && current != selectedPackage) {
+                        selectedPackage = null
+                        populatePresets()
+                    }
+                }
+            })
         }
 
         labelInput = EditText(this).apply {
@@ -364,9 +379,20 @@ class InstallerActivity : Activity() {
             background = roundedDrawable(bg, border, 12, if (isSelected) 2 else 1)
             setPadding(dp(12), dp(10), dp(12), dp(10))
             setOnClickListener {
-                selectedPackage = preset.packageName
-                packageInput.setText(preset.packageName)
-                labelInput.setText("NopeUPI (${preset.name})")
+                isProgrammaticEdit = true
+                try {
+                    if (isSelected) {
+                        selectedPackage = null
+                        packageInput.setText("")
+                        labelInput.setText("")
+                    } else {
+                        selectedPackage = preset.packageName
+                        packageInput.setText(preset.packageName)
+                        labelInput.setText("NopeUPI (${preset.name})")
+                    }
+                } finally {
+                    isProgrammaticEdit = false
+                }
                 populatePresets()
             }
         }

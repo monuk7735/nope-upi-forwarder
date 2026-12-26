@@ -1,0 +1,7 @@
+NopeUPI Forwarder is a lightweight, offline Android utility for testing, inspecting, and routing upi:// payment intents.
+
+Features:
+- On-device forwarder builder: patches a minimal forwarder template with any custom package name and app label, aligns it, and signs it locally using apksig and Android PackageInstaller.
+- Intent forwarding & Logcat logging: intercepts upi:// and upi://pay intents, logs incoming URI query parameters to Logcat (tag: NopeUPI), forwards the exact URI and action via Android's system chooser, and returns the ActivityResult (resultCode and data) back to the calling app.
+- Quick UPI presets & saved shortcuts: includes one-tap presets for popular UPI apps, persistent custom shortcuts (+ Add), and an Installed Forwarders list with one-tap uninstall.
+- Privacy-friendly: requests no INTERNET permission and sends no data off-device.

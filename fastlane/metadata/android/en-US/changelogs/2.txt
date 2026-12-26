@@ -1,0 +1,2 @@
+- Reproducible forwarder template bundling (release-unsigned)
+- Added Gradle wrapper and Fastlane metadata

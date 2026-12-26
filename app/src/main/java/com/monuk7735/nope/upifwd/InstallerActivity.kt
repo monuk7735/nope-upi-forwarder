@@ -1,6 +1,7 @@
 package com.monuk7735.nope.upifwd
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -29,6 +30,8 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -60,6 +63,7 @@ class InstallerActivity : Activity() {
     private lateinit var installButton: Button
     private lateinit var statusText: TextView
     private lateinit var permissionBadge: TextView
+    private lateinit var customShortcutsContainer: LinearLayout
     private lateinit var presetsContainer: LinearLayout
     private lateinit var installedContainer: LinearLayout
 
@@ -140,6 +144,8 @@ class InstallerActivity : Activity() {
         root.addView(buildHeaderSection())
         root.addView(spacer(16))
         root.addView(buildBuilderCard())
+        root.addView(spacer(16))
+        root.addView(buildCustomShortcutsCard())
         root.addView(spacer(16))
         root.addView(buildPresetsCard())
         root.addView(spacer(16))
@@ -245,6 +251,7 @@ class InstallerActivity : Activity() {
                     val current = s?.toString()?.trim()
                     if (selectedPackage != null && current != selectedPackage) {
                         selectedPackage = null
+                        populateCustomShortcuts()
                         populatePresets()
                     }
                 }
@@ -293,6 +300,49 @@ class InstallerActivity : Activity() {
         return card
     }
 
+    private fun buildCustomShortcutsCard(): View {
+        val card = createCardLayout()
+
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val titleCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        titleCol.addView(sectionTitle("Saved Shortcuts"))
+        titleCol.addView(TextView(this).apply {
+            text = "Save custom package names for one-tap reuse."
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+            setTextColor(COLOR_TEXT_SECONDARY)
+            setPadding(0, dp(2), 0, 0)
+        })
+
+        val addButton = TextView(this).apply {
+            text = "+ Add"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(COLOR_PRIMARY)
+            background = roundedDrawable(COLOR_SELECTED_BG, COLOR_PRIMARY, 10, 1)
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+            setOnClickListener { showAddShortcutDialog() }
+        }
+
+        headerRow.addView(titleCol)
+        headerRow.addView(addButton)
+
+        customShortcutsContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(10), 0, 0)
+        }
+
+        card.addView(headerRow)
+        card.addView(customShortcutsContainer)
+        return card
+    }
+
     private fun buildPresetsCard(): View {
         val card = createCardLayout()
         card.addView(sectionTitle("Quick UPI Presets"))
@@ -329,8 +379,206 @@ class InstallerActivity : Activity() {
 
     private fun refreshDynamicSections() {
         updatePermissionBadge()
+        populateCustomShortcuts()
         populatePresets()
         populateInstalledForwarders()
+    }
+
+    private fun populateCustomShortcuts() {
+        customShortcutsContainer.removeAllViews()
+        val shortcuts = loadCustomShortcuts()
+        if (shortcuts.isEmpty()) {
+            customShortcutsContainer.addView(TextView(this).apply {
+                text = "No saved shortcuts yet. Tap + Add to store one."
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                setTextColor(COLOR_TEXT_MUTED)
+            })
+            return
+        }
+
+        shortcuts.forEachIndexed { index, shortcut ->
+            val isInstalled = isPackageInstalled(shortcut.packageName)
+            val isSelected = selectedPackage == shortcut.packageName
+
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                val bg = if (isSelected) COLOR_SELECTED_BG else COLOR_INPUT_BG
+                val border = if (isSelected) COLOR_PRIMARY else COLOR_BORDER
+                background = roundedDrawable(bg, border, 10, if (isSelected) 2 else 1)
+                setPadding(dp(12), dp(10), dp(10), dp(10))
+                setOnClickListener {
+                    selectOrTogglePreset(shortcut)
+                }
+            }
+
+            val infoCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+
+            val nameRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+
+            nameRow.addView(TextView(this).apply {
+                text = shortcut.name
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setTextColor(COLOR_TEXT_PRIMARY)
+                typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            })
+
+            nameRow.addView(TextView(this).apply {
+                text = if (isInstalled) "Installed" else "Free"
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+                setTextColor(if (isInstalled) COLOR_WARN_TEXT else COLOR_SUCCESS_TEXT)
+                background = roundedDrawable(if (isInstalled) COLOR_WARN_BG else COLOR_SUCCESS_BG, null, 10, 0)
+                setPadding(dp(6), dp(2), dp(6), dp(2))
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    marginStart = dp(8)
+                }
+            })
+
+            infoCol.addView(nameRow)
+            infoCol.addView(TextView(this).apply {
+                text = shortcut.packageName
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                setTextColor(COLOR_TEXT_SECONDARY)
+                setPadding(0, dp(2), 0, 0)
+            })
+
+            val removeBtn = TextView(this).apply {
+                text = "Remove"
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+                setTextColor(COLOR_DANGER_TEXT)
+                background = roundedDrawable(COLOR_DANGER_BG, null, 8, 0)
+                setPadding(dp(9), dp(5), dp(9), dp(5))
+                setOnClickListener {
+                    val updated = loadCustomShortcuts().filterNot { it.packageName == shortcut.packageName }
+                    saveCustomShortcuts(updated)
+                    if (selectedPackage == shortcut.packageName) {
+                        isProgrammaticEdit = true
+                        try {
+                            selectedPackage = null
+                            packageInput.setText("")
+                            labelInput.setText("")
+                        } finally {
+                            isProgrammaticEdit = false
+                        }
+                    }
+                    populateCustomShortcuts()
+                    populatePresets()
+                }
+            }
+
+            row.addView(infoCol)
+            row.addView(removeBtn)
+            customShortcutsContainer.addView(row)
+
+            if (index + 1 < shortcuts.size) {
+                customShortcutsContainer.addView(spacer(8))
+            }
+        }
+    }
+
+    private fun showAddShortcutDialog() {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = dp(20)
+            setPadding(pad, dp(12), pad, 0)
+        }
+
+        val nameInput = EditText(this).apply {
+            hint = "App name (e.g. My Bank UPI)"
+            inputType = InputType.TYPE_CLASS_TEXT
+            setSingleLine(true)
+            setText(labelInput.text.toString().trim())
+        }
+
+        val pkgInput = EditText(this).apply {
+            hint = "Package name (e.g. com.bank.upi)"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            setSingleLine(true)
+            setText(packageInput.text.toString().trim())
+        }
+
+        container.addView(nameInput)
+        container.addView(spacer(10))
+        container.addView(pkgInput)
+
+        AlertDialog.Builder(this)
+            .setTitle("Save Custom Shortcut")
+            .setView(container)
+            .setPositiveButton("Save") { _, _ ->
+                val pkg = pkgInput.text.toString().trim()
+                val rawName = nameInput.text.toString().trim()
+                if (!PACKAGE_REGEX.matches(pkg)) {
+                    setBusy(false, "Shortcut not saved: invalid package name '$pkg'.")
+                    return@setPositiveButton
+                }
+                val name = rawName.ifBlank { pkg }
+                val existing = loadCustomShortcuts().filterNot { it.packageName == pkg }.toMutableList()
+                existing.add(0, UpiPreset(name, pkg))
+                saveCustomShortcuts(existing)
+                populateCustomShortcuts()
+                setBusy(false, "Saved shortcut '$name' ($pkg).")
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun selectOrTogglePreset(preset: UpiPreset) {
+        val isSelected = selectedPackage == preset.packageName
+        isProgrammaticEdit = true
+        try {
+            if (isSelected) {
+                selectedPackage = null
+                packageInput.setText("")
+                labelInput.setText("")
+            } else {
+                selectedPackage = preset.packageName
+                packageInput.setText(preset.packageName)
+                labelInput.setText(if (preset.name.startsWith("NopeUPI")) preset.name else "NopeUPI (${preset.name})")
+            }
+        } finally {
+            isProgrammaticEdit = false
+        }
+        populateCustomShortcuts()
+        populatePresets()
+    }
+
+    private fun loadCustomShortcuts(): MutableList<UpiPreset> {
+        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        val raw = prefs.getString(KEY_CUSTOM_SHORTCUTS, null) ?: return mutableListOf()
+        return try {
+            val arr = JSONArray(raw)
+            MutableList(arr.length()) { i ->
+                val obj = arr.getJSONObject(i)
+                UpiPreset(obj.getString("name"), obj.getString("packageName"))
+            }
+        } catch (_: Exception) {
+            mutableListOf()
+        }
+    }
+
+    private fun saveCustomShortcuts(shortcuts: List<UpiPreset>) {
+        val arr = JSONArray()
+        for (item in shortcuts) {
+            arr.put(JSONObject().apply {
+                put("name", item.name)
+                put("packageName", item.packageName)
+            })
+        }
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+            .edit()
+            .putString(KEY_CUSTOM_SHORTCUTS, arr.toString())
+            .apply()
     }
 
     private fun updatePermissionBadge() {
@@ -379,21 +627,7 @@ class InstallerActivity : Activity() {
             background = roundedDrawable(bg, border, 12, if (isSelected) 2 else 1)
             setPadding(dp(12), dp(10), dp(12), dp(10))
             setOnClickListener {
-                isProgrammaticEdit = true
-                try {
-                    if (isSelected) {
-                        selectedPackage = null
-                        packageInput.setText("")
-                        labelInput.setText("")
-                    } else {
-                        selectedPackage = preset.packageName
-                        packageInput.setText(preset.packageName)
-                        labelInput.setText("NopeUPI (${preset.name})")
-                    }
-                } finally {
-                    isProgrammaticEdit = false
-                }
-                populatePresets()
+                selectOrTogglePreset(preset)
             }
         }
 
@@ -639,6 +873,8 @@ class InstallerActivity : Activity() {
 
     companion object {
         private const val ACTION_INSTALL_RESULT = "com.monuk7735.nope.upifwd.INSTALL_RESULT"
+        private const val PREFS_NAME = "nopeupi_prefs"
+        private const val KEY_CUSTOM_SHORTCUTS = "custom_shortcuts"
         private val PACKAGE_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
 
         private val COLOR_BG = Color.parseColor("#F4F6FA")

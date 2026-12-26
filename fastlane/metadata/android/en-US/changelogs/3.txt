@@ -1,0 +1,1 @@
+- Added minimal flat forwarding app icon and Fastlane icon

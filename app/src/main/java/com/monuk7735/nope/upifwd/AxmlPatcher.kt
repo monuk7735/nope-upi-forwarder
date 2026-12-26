@@ -1,4 +1,4 @@
-package com.example.nopeupi.installer
+package com.monuk7735.nope.upifwd
 
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer

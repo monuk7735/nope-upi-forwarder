@@ -10,7 +10,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="NopeUPI Installer">
+        android:label="NopeUPI Forwarder">
 
         <activity
             android:name=".InstallerActivity"

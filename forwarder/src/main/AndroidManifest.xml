@@ -13,7 +13,7 @@
         android:label="NopeUPI Forwarder">
 
         <activity
-            android:name="com.example.nopeupi.forwarder.PayProxyActivity"
+            android:name="com.monuk7735.nope.upifwd.tpl.PayProxyActivity"
             android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>

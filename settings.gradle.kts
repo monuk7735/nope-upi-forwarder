@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NopeUPI"
+rootProject.name = "NopeUPI-Forwarder"
 include(":app", ":forwarder")

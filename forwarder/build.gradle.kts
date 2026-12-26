@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.nopeupi.forwarder"
+    namespace = "com.monuk7735.nope.upifwd.tpl"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.nopeupi.forwarder"
+        applicationId = "com.monuk7735.nope.upifwd.tpl"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

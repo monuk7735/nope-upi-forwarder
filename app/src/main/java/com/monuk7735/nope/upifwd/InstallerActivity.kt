@@ -1,4 +1,4 @@
-package com.example.nopeupi.installer
+package com.monuk7735.nope.upifwd
 
 import android.app.Activity
 import android.app.PendingIntent
@@ -190,7 +190,7 @@ class InstallerActivity : Activity() {
         }
 
         val title = TextView(this).apply {
-            text = "NopeUPI Installer"
+            text = "NopeUPI Forwarder"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
             setTextColor(COLOR_TEXT_PRIMARY)
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
@@ -612,7 +612,7 @@ class InstallerActivity : Activity() {
     }
 
     companion object {
-        private const val ACTION_INSTALL_RESULT = "com.example.nopeupi.installer.INSTALL_RESULT"
+        private const val ACTION_INSTALL_RESULT = "com.monuk7735.nope.upifwd.INSTALL_RESULT"
         private val PACKAGE_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
 
         private val COLOR_BG = Color.parseColor("#F4F6FA")

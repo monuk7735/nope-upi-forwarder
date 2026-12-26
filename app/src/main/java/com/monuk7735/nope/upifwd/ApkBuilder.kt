@@ -1,4 +1,4 @@
-package com.example.nopeupi.installer
+package com.monuk7735.nope.upifwd
 
 import android.content.Context
 import com.android.apksig.ApkSigner
@@ -29,7 +29,7 @@ import java.util.zip.ZipOutputStream
 object ApkBuilder {
 
     private const val TEMPLATE_ASSET = "forwarder-template.apk"
-    private const val TEMPLATE_PACKAGE = "com.example.nopeupi.forwarder"
+    private const val TEMPLATE_PACKAGE = "com.monuk7735.nope.upifwd.tpl"
     private const val TEMPLATE_LABEL = "NopeUPI Forwarder"
     private const val KEYSTORE_FILE = "nopeupi_signing.p12"
     private const val KEY_ALIAS = "nopeupi"

@@ -1,4 +1,4 @@
-package com.example.nopeupi.forwarder
+package com.monuk7735.nope.upifwd.tpl
 
 import android.app.Activity
 import android.content.ActivityNotFoundException

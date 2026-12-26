@@ -13,11 +13,11 @@ val copyForwarderTemplate by tasks.registering(Copy::class) {
 }
 
 android {
-    namespace = "com.example.nopeupi.installer"
+    namespace = "com.monuk7735.nope.upifwd"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.nopeupi.installer"
+        applicationId = "com.monuk7735.nope.upifwd"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

@@ -6,8 +6,8 @@ plugins {
 val generatedAssetsDir = layout.buildDirectory.dir("generated/forwarderAssets")
 
 val copyForwarderTemplate by tasks.registering(Copy::class) {
-    dependsOn(":forwarder:assembleDebug")
-    from(project(":forwarder").layout.buildDirectory.file("outputs/apk/debug/forwarder-debug.apk"))
+    dependsOn(":forwarder:assembleRelease")
+    from(project(":forwarder").layout.buildDirectory.file("outputs/apk/release/forwarder-release-unsigned.apk"))
     into(generatedAssetsDir)
     rename { "forwarder-template.apk" }
 }
@@ -20,8 +20,8 @@ android {
         applicationId = "com.monuk7735.nope.upifwd"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     sourceSets {

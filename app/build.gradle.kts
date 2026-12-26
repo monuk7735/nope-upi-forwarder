@@ -30,24 +30,9 @@ android {
         }
     }
 
-    val localReleaseKeystore = file("release.keystore")
-    if (localReleaseKeystore.exists()) {
-        signingConfigs {
-            create("release") {
-                storeFile = localReleaseKeystore
-                storePassword = "nopeupi-release"
-                keyAlias = "nopeupi-release"
-                keyPassword = "nopeupi-release"
-            }
-        }
-    }
-
     buildTypes {
         release {
             isMinifyEnabled = false
-            if (localReleaseKeystore.exists()) {
-                signingConfig = signingConfigs.getByName("release")
-            }
         }
     }
 

@@ -1,0 +1,19 @@
+[tools]
+java = "temurin-17"
+gradle = "8.14.3"
+
+[tasks.build]
+description = "Build debug APK"
+run = "gradle :app:assembleDebug"
+
+[tasks.release]
+description = "Build release APK"
+run = "gradle :app:assembleRelease"
+
+[tasks.lint]
+description = "Run Android Lint checks"
+run = "gradle :app:lint :forwarder:lint"
+
+[tasks.test]
+description = "Run unit tests"
+run = "gradle testDebugUnitTest"
